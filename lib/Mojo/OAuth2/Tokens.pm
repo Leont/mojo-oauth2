@@ -1,0 +1,70 @@
+package Mojo::OAuth2::Tokens;
+
+use 5.020;
+use warnings;
+use experimental qw/signatures postderef lexical_subs/;
+
+use Carp;
+use List::Util qw/any uniq/;
+use Mojo::URL;
+use Mojo::UserAgent;
+use Mojo::Util 'term_escape';
+
+sub new($class, %options) {
+	return bless {
+		client => $options{client},
+		value  => $options{value},
+	}, $class;
+}
+
+for my $name (qw/id_token access_token refresh_token expires_in token_type scope/) {
+	my $sub = sub($self) { return $self->{value}{$name} };
+	no strict 'refs';
+	*{$name} = $sub;
+}
+
+my sub origin_of($url, $strict = !!0) {
+	croak 'Host undefined' if $strict and not length $url->host;
+	my $origin = Mojo::URL->new;
+	$origin->scheme($url->scheme // 'https');
+	$origin->host($url->host // '');
+	my $port = $url->port // ($origin->scheme eq 'https' ? 443 : 80);
+	$origin->port($port);
+	return lc $origin->to_string;
+}
+
+sub ua($self, @hosts) {
+	croak 'Incomplete access token' if not defined $self->{value}{token_type} or not defined $self->{value}{access_token};
+	croak 'Invalid access token' if $self->{value}{access_token} =~ m{[^A-Za-z0-9\-_.~!#\$&'()*+,/:;=?@[\] ]};
+	croak 'No host given' if not @hosts;
+	my @origin_of_hosts = uniq map { origin_of(Mojo::URL->new($_), 1) } @hosts;
+	my $ua = Mojo::UserAgent->new;
+	if (lc $self->{value}{token_type} eq 'bearer') {
+		my $authorization = "Bearer $self->{value}{access_token}";
+		$ua->on(start => sub ($ua, $tx) {
+			my $origin = origin_of($tx->req->url);
+			$tx->req->headers->header(Authorization => $authorization) if any { $origin eq $_ } @origin_of_hosts;
+		});
+		return $ua;
+	} else {
+		croak 'Unknown token type ' . term_escape($self->{value}{token_type});
+	}
+}
+
+sub refresh($self) {
+	my $refresh_token = $self->{value}{refresh_token} // croak 'No refresh token available';
+	return $self->{client}->get_tokens({
+		grant_type    => 'refresh_token',
+		refresh_token => $refresh_token,
+	});
+}
+
+sub refresh_p($self) {
+	my $refresh_token = $self->{value}{refresh_token} // croak 'No refresh token available';
+	return $self->{client}->get_tokens_p({
+		grant_type    => 'refresh_token',
+		refresh_token => $refresh_token,
+	});
+}
+
+1;
