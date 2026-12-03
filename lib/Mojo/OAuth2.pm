@@ -150,10 +150,12 @@ sub metadata($self) {
 
 =head1 SYNOPSIS
 
- my $client = $oauth2_metadata->create_client(client_id => 'me');
+ my $metadata = Mojo::OAuth2::Metadata->new_from_discovery($issuer);
+ my $client = $metadata->create_client(client_id => 'me');
+
  my ($url, $ticket) = $client->create_authorization_request(%args);
 
- ... # Redirect and receive a response
+ ... # Redirect to $url and receive a response
 
  my $authorization = $client->accept_authorization_response($response, $ticket);
  # delete ticket from store
@@ -164,7 +166,7 @@ sub metadata($self) {
 
 =head1 DESCRIPTION
 
-XXX
+This is a module implements an OAuth2 client. It allows for both synchronous and asynchronous usage.
 
 =method new
 
@@ -223,31 +225,29 @@ This creates a new authorization request, it takes the following named arguments
 
 =over 4
 
-=item C<response_mode>
-
-The desired response mode.
-
-If the value is C<query>, the C<redirect_uri> will receive the response as query parameters to a C<GET> request, this is the default. If the value is C<post_form>, the response will be received as a C<POST> form.
-
 =item C<redirect_uri>
 
 The redirection URI, used to receive a response the response from the authorization server. This should be able receive the response according to the value of the C<response_mode> parameter.
+
+=item C<response_mode>
+
+The desired response mode. If the value is C<query> (the default), the C<redirect_uri> will receive the response as query parameters to a C<GET> request. If the value is C<post_form>, the response will be received as a C<POST> form. Server support can be checked with C<$metadata->response_modes_supported>.
 
 =item C<scope>
 
 The scope of the authorization request, as space separated words. On most servers, this is mandatory.
 
-
-
 =back
 
-It returns two values. The first is the URL that the user should be redirected to. The second is the ticket containing information needed later to process the response. This ticket must be stored securely, preferably server-side though it can be stored client-side if encrypted (e.g. if you use encrypted cookies).
+It returns two values. The first is the URL that the user should be redirected to. The second is the ticket containing information needed later to process the response. B<This ticket MUST be stored securely>, preferably server-side though it can be stored client-side if encrypted (e.g. if you use encrypted cookies).
 
 =method accept_authorization_response
 
  my $authorization = $client->accept_authorization_response($parameters, $ticket);
 
-This receives 
+This receives a response and tries to return an authorization. It will throw an exception on invalid input. On a successful return, one MUST ensure the ticket will not be reused.
+
+The return value from the server will be a L<Mojo::OAuth2::Authorization> on success or a L<Mojo::OAuth2::Error> on authorization failure, this can be checked 
 
 =method get_tokens
 
@@ -255,14 +255,22 @@ This receives
 
 Fetch a token from the token endpoint. This is usually used via C<$authorization->get_tokens>.
 
-=method get_token_p
+=method get_tokens_p
 
 This is like C<get_token>, but it returns a promise instead.
 
-=method client_id
+=attr client_id
 
 This returns the client identifier.
 
-=method metadata
+=attr metadata
 
-This returns the metadata
+This returns the metadata.
+
+=head2 SECURITY
+
+The authorization flow logic's security is depends on the ticket being secret and unmalleable. One must take care to store it carefully.
+
+=head2 SEE ALSO
+
+L<Mojo::OIDC>.

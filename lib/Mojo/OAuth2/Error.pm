@@ -32,3 +32,44 @@ sub throw($self) {
 }
 
 1;
+
+# ABSTRACT: A OAuth2 authorization error
+
+=head1 SYNOPSIS
+
+ my $authorization = $client->accept_authorization_response($response, $ticket);
+ $authorization->throw if not $authorization->is_success;
+
+=head1 DESCRIPTION
+
+A OAuth2 Error represents an error response from an authorization request.
+
+=method is_success
+
+This always returns false.
+
+=method to_string
+
+This returns the description, or the error code if no description is present.
+
+=method throw
+
+This will throw the stringified object.
+
+=attr error
+
+This returns the error value.
+
+=attr description
+
+This returns the error description, or undef if none is defined.
+
+=attr uri
+
+This returns the error url, or undef if none is defined.
+
+=begin Pod::Coverage
+
+new
+
+=end Pod::Coverage

@@ -68,3 +68,60 @@ sub refresh_p($self) {
 }
 
 1;
+
+# ABSTRACT: An OAuth2 token response
+
+=head1 SYNOPSIS
+
+ my $tokens = $authorization->get_tokens;
+ my $ua = $tokens->ua('https://example.com/');
+
+=head1 DESCRIPTION
+
+This represents an OAuth2 token response, containing some subset of an access token, an ID token, and refresh token.
+
+=method ua
+
+ my $ua = $tokens->ua($origin);
+
+=method refresh
+
+ my $new_tokens = $tokens->refresh;
+
+This fetches a new set of tokens.
+
+=method refresh_p
+
+ my $new_tokens = await $tokens->refresh_p;
+
+Like C<refresh>, but returns a L<promise|Mojo::Promise> to the result instead of waiting for the result.
+
+=attr access_token
+
+Get the access token, usually you want to use C<ua> instead.
+
+=attr id_token
+
+The raw ID token.
+
+=attr refresh_token
+
+Get the refresh token, usually you want to call C<refresh> instead.
+
+=attr expires_in
+
+A hint when the access token will expire.
+
+=attr token_type
+
+The type of token, typically C<bearer>.
+
+=attr scope
+
+The scope of the token. This will usually be empty
+
+=begin Pod::Coverage
+
+new
+
+=end Pod::Coverage

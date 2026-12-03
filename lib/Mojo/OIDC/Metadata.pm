@@ -65,3 +65,54 @@ sub _client_class {
 }
 
 1;
+
+# ABSTRACT: Metadata about an OpenID Connect Identity Provider
+
+=head1 SYNOPSIS
+
+ my $metadata = Mojo::OIDC::Metadata->new_from_discovery($issuer);
+ my $client = $metadata->new_client(client_id => 'me');
+
+=head1 DESCRIPTION
+
+An object of this class contains metadata about an OpenID Connect Identity Provider; this is a subclass of L<Mojo::OAuth2::Metadata>.
+
+It contains all methods and attributes of its parent, and additionally the following attributes:
+
+=attr claims_parameter_supported
+
+=attr request_parameter_supported
+
+=attr request_uri_parameter_supported
+
+=attr require_request_uri_registration
+
+=attr acr_values_supported
+
+=attr claim_types_supported
+
+=attr claims_supported
+
+=attr claims_locales_supported
+
+=attr backchannel_logout_supported
+
+=attr frontchannel_logout_supported
+
+=attr id_token_signing_alg_values_supported
+
+=attr id_token_encryption_alg_values_supported
+
+=attr id_token_encryption_enc_values_supported
+
+=attr userinfo_signing_alg_values_supported
+
+=attr userinfo_encryption_alg_values_supported
+
+=attr userinfo_encryption_enc_values_supported
+
+=attr request_object_signing_alg_values_supported
+
+=attr request_object_encryption_alg_values_supported
+
+=attr request_object_encryption_enc_values_supported

@@ -151,3 +151,162 @@ sub validate_token($self, $token, %options) {
 }
 
 1;
+
+# ABSTRACT: Metadata about an OAuth2 resource server
+
+=head1 SYNOPSIS
+
+ my $metadata = Mojo::OAuth2::Metadata->new_from_discovery($url);
+ my $client = $metadata->new_client(client_id => 'me');
+
+=head1 DESCRIPTION
+
+An object of this class contains metadata about an OAuth2 service.
+
+=method new_from_discovery
+
+ my $metadata = Mojo::OAuth2::Metadata->new_from_discovery($url, %options);
+
+Create a new metadata object for the issuer C<$url>. This will also fetch the jwks keys if a C<jwks_uri> is defined. Note that this means the issuer should be trusted, as this could be abused for SSRF attacks otherwise.
+
+=over 4
+
+=item * well_known_url
+
+This overrides the URL used to fetch the data for this issues.
+
+=item * jwks_refresh
+
+This will override the jwks refresh time, it currently defaults to 6 hours.
+
+=back
+
+=method new_from_config
+
+ my $metadata = Mojo::OAuth2::Metadata->new_from_config($config, %options);
+
+This will create a new metadata object from the given configuration. It will fetch the keyset from the C<jwks_uri> if defined.
+
+=over 4
+
+=item * jwks_refresh
+
+This will override the jwks refresh time, it currently defaults to 6 hours.
+
+=back
+
+=method new
+
+ my $metadata = Mojo::OAuth2::Metadata->new($config, %options);
+
+This will create a new metadata object. It takes the following named arguments:
+
+=over 4
+
+=item * jwks
+
+The keyset used to verify tokens from this issuer.
+
+=back
+
+=method create_client
+
+ $metadata->create_client(client_id => 'me', client_secret => 'secret');
+
+=over 4
+
+=item * C<client_id>
+
+The client identifier as registered at the resource server. This is mandatory.
+
+=item * C<client_secret>
+
+The client seceret as registered at the resource server, if any.
+
+=item * C<client_auth_method>
+
+The client authentication method.
+
+=back
+
+=method validate_token
+
+ my $claims = $metadata->validate_token($token, %options);
+
+This will validate tokens signed by this issuer. It takes the following arguments:
+
+=over 4
+
+=item * accepted_alg
+
+The list of accepted algorithms. Mandatory.
+
+=item * audience
+
+The expected audience.
+
+=item * subject
+
+The expected subject.
+
+=back
+
+=method jwks
+
+ my $jwks = $metadata->jwks;
+
+This returns the JSON Web Keys associated with this issuer.
+
+=attr issuer
+
+=attr authorization_endpoint
+
+=attr token_endpoint
+
+=attr userinfo_endpoint
+
+=attr registration_endpoint
+
+=attr jwks_uri
+
+=attr op_policy_uri
+
+=attr op_tos_uri
+
+=attr device_authorization_endpoint
+
+=attr revocation_endpoint
+
+=attr introspection_endpoint
+
+=attr service_documentation
+
+=attr code_challenge_methods_supported
+
+=attr request_parameter_supported
+
+=attr request_uri_parameter_supported
+
+=attr authorization_response_iss_parameter_supported
+
+=attr scopes_supported
+
+=attr response_types_supported
+
+=attr response_modes_supported
+
+=attr grant_types_supported
+
+=attr ui_locales_supported
+
+=attr token_endpoint_auth_methods_supported
+
+=attr token_endpoint_auth_signing_alg_values_supported
+
+=attr introspection_endpoint_auth_methods_supported
+
+=attr introspection_endpoint_auth_signing_alg_values_supported
+
+=attr revocation_endpoint_auth_methods_supported
+
+=attr revocation_endpoint_auth_signing_alg_values_supported

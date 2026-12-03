@@ -57,6 +57,8 @@ sub validate_id_token($self, $token, $ticket) {
 
 1;
 
+# ABSTRACT: a safe and simple OpenID Connect implementation.
+
 =head1 SYNOPSIS
 
  my $metadata = Mojo::OIDC::Metadata->new_from_discovery($url);
@@ -75,4 +77,50 @@ This a subclass of L<Mojo::OAuth2>, specialized in interacting with OpenID Conne
 
 =method create_authorization_request
 
+This overrides the create_authorization_request. It will add the following named arguments to its parent:
+
+=over 4
+
+=item C<nonce>
+
+String value used to associate a Client session with an ID Token, and to mitigate replay attacks. The value is passed through unmodified from the Authentication Request to the ID Token.
+
+If no value was given a random value will be generated; this can disabled by passing undef as value.
+
+=item C<prompt>
+
+Space-delimited, case-sensitive list of ASCII string values that specifies whether the Authorization Server prompts the End-User for reauthentication and consent. The defined values are: C<none>, C<login>, C<concent> and C<select_account>.
+
+=item C<max_age>
+
+Maximum Authentication Age. Specifies the allowable elapsed time in seconds since the last time the End-User was actively authenticated by the OP. If the elapsed time is greater than this value, the OP MUST attempt to actively re-authenticate the End-User. When max_age is used, the ID Token returned MUST include an auth_time Claim Value. Note that C<max_age=0> is equivalent to C<prompt=login>.
+
+=item C<display>
+
+ASCII string value that specifies how the Authorization Server displays the authentication and consent user interface pages to the End-User. The defined values are: C<page>, C<popup>, C<touch> and C<wap>.
+
+=item C<ui_locales>
+
+ End-User's preferred languages and scripts for the user interface, represented as a space-separated list of BCP47 [RFC5646] language tag values
+
+=item C<acr_values>
+
+Requested Authentication Context Class Reference values. Space-separated string that specifies the acr values that the Authorization Server is being requested to use for processing this Authentication Request, with the values appearing in order of preference. The Authentication Context Class satisfied by the authentication performed is returned as the acr Claim Value. The acr Claim is requested as a Voluntary Claim by this parameter. 
+
+=item C<login_hint>
+
+Hint to the Authorization Server about the login identifier the End-User might use to log in (if necessary). This hint can be used by an RP if it first asks the End-User for their e-mail address (or other identifier) and then wants to pass that value as a hint to the discovered authorization service. It is RECOMMENDED that the hint value match the value used for discovery.
+
+=item C<id_token_hint>
+
+ID Token previously issued by the Authorization Server being passed as a hint about the End-User's current or past authenticated session with the Client. If the End-User identified by the ID Token is already logged in or is logged in as a result of the request (with the OP possibly evaluating other information beyond the ID Token in this decision), then the Authorization Server returns a positive response; otherwise, it MUST return an error, such as login_required. When possible, an id_token_hint SHOULD be present when prompt=none is used and an invalid_request error MAY be returned if it is not; however, the server SHOULD respond successfully when possible, even if it is not present.
+
+=back
+
+Additionally, it will add the C<openid> scope if it isn't enabled already.
+
 =method validate_id_token
+
+ my $id_claim = $client->validate_id_token($id_token, $ticket);
+
+This will validate the ID token, and return its claims on success (or throw an exception otherwise).
