@@ -5,7 +5,7 @@ use warnings;
 use experimental qw/signatures postderef lexical_subs/;
 
 use Carp;
-use List::Util qw/any uniq/;
+use List::Util 1.45 qw/any uniq/;
 use Mojo::URL;
 use Mojo::UserAgent;
 use Mojo::Util 'term_escape';
