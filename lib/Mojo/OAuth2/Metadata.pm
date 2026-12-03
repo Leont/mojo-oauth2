@@ -48,6 +48,17 @@ my @arrays = map { $_ . '_supported' } qw/
 	introspection_endpoint_auth_methods introspection_endpoint_auth_signing_alg_values
 	/;
 
+sub _validate_values($self, $config) {
+	croak 'issuer not defined' if not defined $config->{issuer};
+
+	for my $name (@scalars, @urls) {
+		croak "$name should be a scalar" if ref $config->{$name};
+	}
+	for my $name (@arrays) {
+		croak "$name should be an array" if defined $config->{$name} && ref $config->{$name} ne 'ARRAY';
+	}
+}
+
 sub new_from_config($class, $config, %options) {
 	$options{ua} //= Mojo::UserAgent->new;
 	if ($config->{jwks_uri}) {
@@ -84,6 +95,7 @@ sub _schedule_jwks_fetch($self, $timeout) {
 }
 
 sub new($class, $config, %options) {
+	$class->_validate_values($config);
 	$options{ua} //= Mojo::UserAgent->new;
 	return bless {
 		config => $config,

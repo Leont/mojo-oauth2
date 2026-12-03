@@ -29,6 +29,18 @@ sub _metadata_url($class, $target_base, %options) {
 	return $url;
 }
 
+sub _validate_values($self, $config) {
+	croak 'jwks_uri not defined' if not defined $config->{jwks_uri};
+	$self->SUPER::_validate_values($config);
+
+	for my $name (@scalars) {
+		croak "$name should be a scalar" if defined $config->{$name} && ref $config->{$name};
+	}
+	for my $name (@arrays) {
+		croak "$name should be an array" if defined $config->{$name} && ref $config->{$name} ne 'ARRAY';
+	}
+}
+
 my %default_for = (
 	claims_parameter_supported       => !!0,
 	request_parameter_supported      => !!0,
