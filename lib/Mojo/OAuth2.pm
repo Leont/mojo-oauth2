@@ -271,16 +271,16 @@ This is like C<get_token>, but it returns a promise instead.
 
 =attr client_id
 
-This returns the client identifier.
+The client identifier.
 
 =attr metadata
 
-This returns the metadata.
+The metadata object.
 
-=head2 SECURITY
+=head1 SECURITY
 
 The authorization flow logic's security is depends on the ticket being secret and unmalleable. One must take care to store it carefully.
 
-=head2 SEE ALSO
+=head1 SEE ALSO
 
 L<Mojo::OIDC>.

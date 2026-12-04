@@ -67,7 +67,7 @@ sub validate_id_token($self, $token, $ticket) {
 
 1;
 
-# ABSTRACT: a safe and simple OpenID Connect implementation.
+# ABSTRACT: A safe and simple OpenID Connect implementation.
 
 =head1 SYNOPSIS
 
