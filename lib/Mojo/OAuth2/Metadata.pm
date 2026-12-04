@@ -78,25 +78,27 @@ sub _schedule_jwks_fetch($self, $timeout) {
 	weaken($this);
 	$self->{jwks_fetcher} = Mojo::Promise->timer($timeout)->then(sub () {
 		if (my $self = $this) {
+			$self->_schedule_jwks_fetch($timeout);
 			$self->{ua}->get_p($self->{config}{jwks_uri})->then(sub ($request) {
 				if (my $self = $this) {
 					my $response = $request->result;
 					my $keys = $response->is_success && $response->json;
 					$self->{jwks} = $keys if $keys;
-					$self->_schedule_jwks_fetch($timeout);
 				}
-			})->catch(sub () {
+			})->catch(sub ($err) {
 				if (my $self = $this) {
-					$self->_schedule_jwks_fetch($timeout);
+					$self->{log}->warn("Could not fetch JWKS $self->{config}{jwks_uri}: $err");
 				}
 			});
 		}
 	});
+	return
 }
 
 sub new($class, $config, %options) {
 	$class->_validate_values($config);
 	$options{ua} //= Mojo::UserAgent->new;
+	$options{log} //= sub ($message) { warn "$message\n" };
 	return bless {
 		config => $config,
 		%options{ qw/ua jwks/ },
@@ -179,6 +181,10 @@ This overrides the URL used to fetch the data for this issues.
 
 This will override the jwks refresh time, it currently defaults to 6 hours.
 
+=item * log
+
+The L<Mojo::Log> to log errors to.
+
 =back
 
 =method new_from_config
@@ -193,6 +199,10 @@ This will create a new metadata object from the given configuration. It will fet
 
 This will override the jwks refresh time, it currently defaults to 6 hours.
 
+=item * log
+
+The L<Mojo::Log> to log errors to.
+
 =back
 
 =method new
@@ -206,6 +216,10 @@ This will create a new metadata object. It takes the following named arguments:
 =item * jwks
 
 The keyset used to verify tokens from this issuer.
+
+=item * log
+
+The L<Mojo::Log> to log errors to.
 
 =back
 

@@ -3,6 +3,7 @@ Revision history for Mojo-OAuth2
 {{$NEXT}}
           - Add explicit dependency on Mojolicious 9.46 and List::Util 1.45
           - Pick client authentication method automatically
+          - Improve JWKS fetch error handling
 
 0.001     2026-12-03 16:19:20+01:00 Europe/Brussels
           - Initial release
