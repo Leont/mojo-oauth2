@@ -16,12 +16,22 @@ use Mojo::OAuth2::Authorization;
 use Mojo::OAuth2::Error;
 use Mojo::OAuth2::Tokens;
 
+my sub pick_auth_method(%options) {
+	my %available = map { $_ => 1 } $options{metadata}->token_endpoint_auth_methods_supported;
+	my @candidates = qw/client_secret_post client_secret_basic/;
+	unshift @candidates, 'plain' if not length $options{client_secret};
+	for my $candidate (@candidates) {
+		return $candidate if $available{$candidate};
+	}
+	croak "Can't find supported authentication method";
+}
+
 sub new($class, %options) {
 	croak "No $_ given" for grep { not defined $options{$_} } qw/metadata client_id/;
     return bless {
         %options{qw/metadata client_id client_secret/},
 		ua                 => $options{ua}                 // Mojo::UserAgent->new,
-        client_auth_method => $options{client_auth_method} // 'client_secret_basic',
+        client_auth_method => $options{client_auth_method} // pick_auth_method(%options),
     }, $class;
 }
 
