@@ -22,13 +22,16 @@ sub create_authorization_request($self, %options) {
 
 	my ($url, $ticket) = $self->SUPER::create_authorization_request(%options);
 
-	if (defined $options{nonce}) {
-		my $saved = Mojo::Parameters->new($ticket);
-		$url->query->append(nonce => $options{nonce});
-		$saved->append(nonce => $options{nonce});
-		$ticket = $saved->to_string;
+	my $saved = Mojo::Parameters->new($ticket);
+	for my $name (qw/nonce max_age/) {
+		if (defined $options{$name}) {
+			$url->query->append($name => $options{$name});
+			$saved->append($name => $options{$name});
+		}
 	}
-	for my $name (qw/prompt display max_age login_hint ui_locales acr_values/) {
+	$ticket = $saved->to_string;
+
+	for my $name (qw/prompt display login_hint ui_locales acr_values/) {
 		$url->query->append($name => $options{$name}) if defined $options{$name};
 	}
 
@@ -46,12 +49,19 @@ sub validate_id_token($self, $token, $ticket) {
 		audience     => $self->client_id,
 	);
 	my $saved = Mojo::Parameters->new($ticket);
+
 	if (defined(my $nonce = $saved->param('nonce'))) {
 		croak 'Missing nonce' if not defined $id_claims->{nonce};
 		croak 'Invalid nonce' if not secure_compare($id_claims->{nonce}, $nonce);
 	} elsif (defined $id_claims->{nonce}) {
 		croak 'No nonce given in ticket';
 	}
+
+	if (defined(my $max_age = $saved->param('max_age'))) {
+		croak 'Missing authentication time' if not defined $id_claims->{auth_time} or $id_claims->{auth_time} !~ /^\d+(?:\.\d+)?\z/a;
+		croak 'Authentication time too old' if time - $id_claims->{auth_time} > $max_age + 30;
+	}
+
 	return $id_claims;
 }
 

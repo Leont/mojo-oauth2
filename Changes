@@ -5,6 +5,7 @@ Revision history for Mojo-OAuth2
           - Pick client authentication method automatically
           - Improve JWKS fetch error handling
           - Skip authorization header in CONNECT request
+          - Check authentication time when max_age is set
 
 0.001     2026-12-03 16:19:20+01:00 Europe/Brussels
           - Initial release
