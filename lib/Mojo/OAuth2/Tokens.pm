@@ -42,6 +42,7 @@ sub ua($self, @hosts) {
 	if (lc $self->{value}{token_type} eq 'bearer') {
 		my $authorization = "Bearer $self->{value}{access_token}";
 		$ua->on(start => sub ($ua, $tx) {
+			return if $tx->req->method eq 'CONNECT';
 			my $origin = origin_of($tx->req->url);
 			$tx->req->headers->header(Authorization => $authorization) if any { $origin eq $_ } @origin_of_hosts;
 		});
