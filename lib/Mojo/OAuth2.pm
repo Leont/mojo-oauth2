@@ -42,7 +42,7 @@ sub create_authorization_request($self, %options) {
 	my $url = Mojo::URL->new($endpoint);
 
 	my $state = encode_base64url(random_bytes(32));
-	my $saved = Mojo::Parameters->new(state => $state);
+	my $saved = Mojo::Parameters->new(issuer => $metadata->issuer, state => $state);
 	my $query = $url->query;
 	$query->append(client_id     => $self->{client_id});
 	$query->append(response_type => 'code');
@@ -67,13 +67,14 @@ sub create_authorization_request($self, %options) {
 sub accept_authorization_response($self, $params, $ticket) {
 	my $saved = Mojo::Parameters->new($ticket);
 	croak 'Invalid ticket' if not defined $saved->param('state');
+	croak 'Mismatching issuer in ticket' if $saved->param('issuer') ne $self->{metadata}->issuer;
 
 	if (not length $params->param('state')) {
 		croak 'Missing state';
 	} elsif (not secure_compare($params->param('state'), $saved->param('state'))) {
 		croak 'Invalid state';
 	} elsif (defined(my $iss = $params->param('iss'))) {
-		croak 'Invalid issuer' if $iss ne $self->{metadata}->issuer;
+		croak 'Invalid issuer' if $iss ne $saved->param('issuer');
 	} elsif ($self->{metadata}->authorization_response_iss_parameter_supported) {
 		croak 'Missing issuer';
 	}

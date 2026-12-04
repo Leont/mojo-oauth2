@@ -55,7 +55,7 @@ my ($url, $ticket) = $client->create_authorization_request(
 	scope        => 'email',
 );
 my $saved = Mojo::Parameters->new($ticket);
-is_deeply $saved->names, [qw/code_verifier nonce redirect_uri state/], 'Ticket keys are as expected';
+is_deeply $saved->names, [qw/code_verifier issuer nonce redirect_uri state/], 'Ticket keys are as expected';
 
 my %expected_params = (
 	response_type         => 'code',
