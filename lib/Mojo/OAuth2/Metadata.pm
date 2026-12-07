@@ -101,7 +101,7 @@ sub new($class, $config, %options) {
 	$options{log} //= sub ($message) { warn "$message\n" };
 	return bless {
 		config => $config,
-		%options{ qw/ua jwks/ },
+		%options{ qw/ua jwks log/ },
 	}, $class;
 }
 
