@@ -19,7 +19,7 @@ use Mojo::OAuth2::Tokens;
 my sub pick_auth_method(%options) {
 	my %available = map { $_ => 1 } $options{metadata}->token_endpoint_auth_methods_supported;
 	my @candidates = qw/client_secret_post client_secret_basic/;
-	unshift @candidates, 'plain' if not length $options{client_secret};
+	unshift @candidates, 'none' if not length $options{client_secret};
 	for my $candidate (@candidates) {
 		return $candidate if $available{$candidate};
 	}
