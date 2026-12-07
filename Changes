@@ -1,6 +1,8 @@
 Revision history for Mojo-OAuth2
 
 {{$NEXT}}
+
+0.003     2026-12-07 20:09:17+01:00 Europe/Brussels
           - Fix typo in prereqs
           - Save logger in metadata object
 
